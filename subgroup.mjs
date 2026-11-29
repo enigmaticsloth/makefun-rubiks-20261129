@@ -1,9 +1,7 @@
 // Distances to <U,D,R2,L2,F2,B2>, indexed by flip/slice orbits under the
 // 16 symmetries that preserve the U/D axis (Kociemba's phase-one coordinate).
-import { BASIC } from './cube.mjs';
+import { BASIC, CORNER_COLOR as corners, EDGE_COLOR as edges } from './cube.mjs';
 
-const corners = ['URF', 'UFL', 'ULB', 'UBR', 'DFR', 'DLF', 'DBL', 'DRB'];
-const edges = ['UR', 'UF', 'UL', 'UB', 'DR', 'DF', 'DL', 'DB', 'FR', 'FL', 'BL', 'BR'];
 const middle = 0xf00;
 const twists = 2187;
 

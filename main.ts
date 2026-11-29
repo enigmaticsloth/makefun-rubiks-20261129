@@ -8,22 +8,40 @@ import { buildSearch } from './sandwich.mjs';
 const tables = buildSubgroup();
 const { finish, solveSubgroup } = buildFinish();
 const search = buildSearch(tables, finish);
-function shortestFound(cube) {
-  if (cube.isSolved()) return [];
-  // Work limits are per instance so the output is independent of CPU speed.
-  const short = search(cube, 16, 3_000_000);
-  if (short) return short;
-  const prefix = tables.reduce(cube);
-  return [...prefix, ...solveSubgroup(cube.clone().apply(prefix))];
-}
 
 const input = process.env.MAKEFUN_INPUT_DIR ?? '/input';
 const output = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-for (const id of readdirSync(input).sort()) {
-  const cube = Cube.fromFacelets(readFileSync(join(input, id, 'cube.txt'), 'utf8').trim());
-  if (!cube) throw new Error(`Invalid cube in ${id}`);
-  const answer = shortestFound(cube);
-  if (!answer || !cube.clone().apply(answer).isSolved()) throw new Error(`No verified solution for ${id}`);
+const cases = readdirSync(input)
+  .sort()
+  .map((id) => {
+    const stickers = readFileSync(join(input, id, 'cube.txt'), 'utf8').trim();
+    const cube = Cube.fromFacelets(stickers);
+    if (!cube) throw new Error(`Invalid cube in ${id}`);
+    let answer = cube.isSolved() ? [] : search(cube, 200_000, 16).answer;
+    if (!answer) {
+      const prefix = tables.reduce(cube);
+      answer = [...prefix, ...solveSubgroup(cube.clone().apply(prefix))];
+    }
+    return { id, cube, stickers, answer };
+  });
+
+// Each cube first receives a short search. Share the remaining work across
+// the longer solutions, carrying forward whatever the preceding cube saved.
+const harder = cases
+  .filter((item) => item.answer.length >= 18)
+  .sort(
+    (a, b) =>
+      b.answer.length - a.answer.length || (a.stickers < b.stickers ? -1 : a.stickers > b.stickers ? 1 : 0),
+  );
+let work = 4_500_000;
+for (const [index, item] of harder.entries()) {
+  const share = Math.min(3_000_000, Math.floor(work / (harder.length - index)));
+  const result = search(item.cube, share, 17, item.answer);
+  item.answer = result.answer;
+  work -= result.spent;
+}
+for (const { id, cube, answer } of cases) {
+  if (!cube.clone().apply(answer).isSolved()) throw new Error(`Invalid solution for ${id}`);
   mkdirSync(join(output, id), { recursive: true });
   writeFileSync(join(output, id, 'solution.txt'), answer.map(moveName).join(' ') + '\n');
 }

@@ -24,41 +24,45 @@
 export const FACES = 'URFDLB';
 
 // Corners URF, UFL, ULB, UBR, DFR, DLF, DBL, DRB and edges UR, UF, UL, UB, DR, DF, DL, DB, FR, FL, BL, BR, numbered so.
-const [URF, UFL, ULB, UBR, DFR, DLF, DBL, DRB] = [0, 1, 2, 3, 4, 5, 6, 7];
-const [UR, UF, UL, UB, DR, DF, DL, DB, FR, FL, BL, BR] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-
-const f = (face, n) => 9 * FACES.indexOf(face) + n - 1;
 const CORNER_FACELET = [
-  [f('U', 9), f('R', 1), f('F', 3)], [f('U', 7), f('F', 1), f('L', 3)],
-  [f('U', 1), f('L', 1), f('B', 3)], [f('U', 3), f('B', 1), f('R', 3)],
-  [f('D', 3), f('F', 9), f('R', 7)], [f('D', 1), f('L', 9), f('F', 7)],
-  [f('D', 7), f('B', 9), f('L', 7)], [f('D', 9), f('R', 9), f('B', 7)],
+  [8, 9, 20],
+  [6, 18, 38],
+  [0, 36, 47],
+  [2, 45, 11],
+  [29, 26, 15],
+  [27, 44, 24],
+  [33, 53, 42],
+  [35, 17, 51],
 ];
 const EDGE_FACELET = [
-  [f('U', 6), f('R', 2)], [f('U', 8), f('F', 2)], [f('U', 4), f('L', 2)], [f('U', 2), f('B', 2)],
-  [f('D', 6), f('R', 8)], [f('D', 2), f('F', 8)], [f('D', 4), f('L', 8)], [f('D', 8), f('B', 8)],
-  [f('F', 6), f('R', 4)], [f('F', 4), f('L', 6)], [f('B', 6), f('L', 4)], [f('B', 4), f('R', 6)],
+  [5, 10],
+  [7, 19],
+  [3, 37],
+  [1, 46],
+  [32, 16],
+  [28, 25],
+  [30, 43],
+  [34, 52],
+  [23, 12],
+  [21, 41],
+  [50, 39],
+  [48, 14],
 ];
-const CORNER_COLOR = ['URF', 'UFL', 'ULB', 'UBR', 'DFR', 'DLF', 'DBL', 'DRB'];
-const EDGE_COLOR = ['UR', 'UF', 'UL', 'UB', 'DR', 'DF', 'DL', 'DB', 'FR', 'FL', 'BL', 'BR'];
+export const CORNER_COLOR = ['URF', 'UFL', 'ULB', 'UBR', 'DFR', 'DLF', 'DBL', 'DRB'];
+export const EDGE_COLOR = ['UR', 'UF', 'UL', 'UB', 'DR', 'DF', 'DL', 'DB', 'FR', 'FL', 'BL', 'BR'];
 
-/** The six face turns as cubie permutations and orientation changes (cubejs's Cube.moves, U R F D L B). */
-export const BASIC = Object.freeze([
-  { cp: [UBR, URF, UFL, ULB, DFR, DLF, DBL, DRB], co: [0, 0, 0, 0, 0, 0, 0, 0], ep: [UB, UR, UF, UL, DR, DF, DL, DB, FR, FL, BL, BR], eo: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
-  { cp: [DFR, UFL, ULB, URF, DRB, DLF, DBL, UBR], co: [2, 0, 0, 1, 1, 0, 0, 2], ep: [FR, UF, UL, UB, BR, DF, DL, DB, DR, FL, BL, UR], eo: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
-  { cp: [UFL, DLF, ULB, UBR, URF, DFR, DBL, DRB], co: [1, 2, 0, 0, 2, 1, 0, 0], ep: [UR, FL, UL, UB, DR, FR, DL, DB, UF, DF, BL, BR], eo: [0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0] },
-  { cp: [URF, UFL, ULB, UBR, DLF, DBL, DRB, DFR], co: [0, 0, 0, 0, 0, 0, 0, 0], ep: [UR, UF, UL, UB, DF, DL, DB, DR, FR, FL, BL, BR], eo: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
-  { cp: [URF, ULB, DBL, UBR, DFR, UFL, DLF, DRB], co: [0, 1, 2, 0, 0, 2, 1, 0], ep: [UR, UF, BL, UB, DR, DF, FL, DB, FR, UL, DL, BR], eo: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
-  { cp: [URF, UFL, UBR, DRB, DFR, DLF, ULB, DBL], co: [0, 0, 1, 2, 0, 0, 2, 1], ep: [UR, UF, UL, BR, DR, DF, DL, BL, FR, FL, UB, DB], eo: [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1] },
-]);
+const pieceSets = [
+  { slots: CORNER_FACELET, colors: CORNER_COLOR, perm: 'cp', orientation: 'co' },
+  { slots: EDGE_FACELET, colors: EDGE_COLOR, perm: 'ep', orientation: 'eo' },
+];
 
 /** A cube in cubie form: cp, co (8 corners), ep, eo (12 edges). */
 export class Cube {
   constructor(o) {
-    this.cp = o ? o.cp.slice() : [0, 1, 2, 3, 4, 5, 6, 7];
-    this.co = o ? o.co.slice() : [0, 0, 0, 0, 0, 0, 0, 0];
-    this.ep = o ? o.ep.slice() : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-    this.eo = o ? o.eo.slice() : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    for (const { colors, perm, orientation } of pieceSets) {
+      this[perm] = o ? o[perm].slice() : colors.map((_, i) => i);
+      this[orientation] = o ? o[orientation].slice() : colors.map(() => 0);
+    }
   }
 
   clone() {
@@ -116,8 +120,14 @@ export class Cube {
   toFacelets() {
     const out = new Array(54);
     for (let i = 0; i < 6; i++) out[9 * i + 4] = FACES[i];
-    for (let i = 0; i < 8; i++) for (let n = 0; n < 3; n++) out[CORNER_FACELET[i][(n + this.co[i]) % 3]] = CORNER_COLOR[this.cp[i]][n];
-    for (let i = 0; i < 12; i++) for (let n = 0; n < 2; n++) out[EDGE_FACELET[i][(n + this.eo[i]) % 2]] = EDGE_COLOR[this.ep[i]][n];
+    for (const { slots, colors, perm, orientation } of pieceSets) {
+      for (const [index, facelets] of slots.entries()) {
+        const color = colors[this[perm][index]];
+        for (let n = 0; n < facelets.length; n++) {
+          out[facelets[(n + this[orientation][index]) % facelets.length]] = color[n];
+        }
+      }
+    }
     return out.join('');
   }
 
@@ -126,38 +136,64 @@ export class Cube {
     if (typeof s !== 'string' || !/^[URFDLB]{54}$/.test(s)) return null;
     for (let i = 0; i < 6; i++) if (s[9 * i + 4] !== FACES[i]) return null;
     const c = new Cube();
-    const seenC = new Set();
-    for (let i = 0; i < 8; i++) {
-      let ori = 0;
-      while (ori < 3 && s[CORNER_FACELET[i][ori]] !== 'U' && s[CORNER_FACELET[i][ori]] !== 'D') ori++;
-      if (ori === 3) return null;
-      const col1 = s[CORNER_FACELET[i][(ori + 1) % 3]];
-      const col2 = s[CORNER_FACELET[i][(ori + 2) % 3]];
-      const j = CORNER_COLOR.findIndex((cc) => cc[0] === s[CORNER_FACELET[i][ori]] && cc[1] === col1 && cc[2] === col2);
-      if (j < 0 || seenC.has(j)) return null;
-      seenC.add(j);
-      c.cp[i] = j;
-      c.co[i] = ori;
-    }
-    const seenE = new Set();
-    for (let i = 0; i < 12; i++) {
-      const a = s[EDGE_FACELET[i][0]];
-      const b = s[EDGE_FACELET[i][1]];
-      let j = EDGE_COLOR.findIndex((ec) => ec[0] === a && ec[1] === b);
-      let o = 0;
-      if (j < 0) {
-        j = EDGE_COLOR.findIndex((ec) => ec[0] === b && ec[1] === a);
-        o = 1;
+    for (const { slots, colors, perm, orientation } of pieceSets) {
+      const seen = new Set();
+      for (const [index, facelets] of slots.entries()) {
+        const stickers = facelets.map((i) => s[i]).join('');
+        let turn = 0,
+          piece = -1;
+        for (; turn < stickers.length; turn++) {
+          piece = colors.indexOf(stickers.slice(turn) + stickers.slice(0, turn));
+          if (piece >= 0) break;
+        }
+        if (piece < 0 || seen.has(piece)) return null;
+        seen.add(piece);
+        c[perm][index] = piece;
+        c[orientation][index] = turn;
       }
-      if (j < 0 || seenE.has(j)) return null;
-      seenE.add(j);
-      c.ep[i] = j;
-      c.eo[i] = o;
     }
-    if (c.toFacelets() !== s) return null;
     return c;
   }
 }
+
+// Each clockwise turn cycles four corners and four edges. In side-face
+// turns the corner list starts at a position with a positive twist.
+const cycles = [
+  [
+    [0, 3, 2, 1],
+    [0, 3, 2, 1],
+  ],
+  [
+    [3, 0, 4, 7],
+    [0, 8, 4, 11],
+  ],
+  [
+    [0, 1, 5, 4],
+    [1, 9, 5, 8],
+  ],
+  [
+    [4, 5, 6, 7],
+    [4, 5, 6, 7],
+  ],
+  [
+    [1, 2, 6, 5],
+    [2, 10, 6, 9],
+  ],
+  [
+    [2, 3, 7, 6],
+    [3, 11, 7, 10],
+  ],
+];
+export const BASIC = cycles.map(([corners, edges], face) => {
+  const move = new Cube();
+  for (let i = 0; i < 4; i++) {
+    move.cp[corners[i]] = corners[(i + 1) % 4];
+    move.ep[edges[i]] = edges[(i + 1) % 4];
+    if (face % 3 !== 0) move.co[corners[i]] = 1 + (i % 2);
+    if (face % 3 === 2) move.eo[edges[i]] = 1;
+  }
+  return move;
+});
 
 /** The name of move number m: U, U2, U', R, ... */
 export const moveName = (m) => FACES[(m / 3) | 0] + ['', '2', "'"][m % 3];

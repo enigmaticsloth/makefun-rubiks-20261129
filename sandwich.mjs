@@ -61,9 +61,9 @@ export function buildSearch(tables, finish) {
   const approachLength = 5,
     approaches = buildApproaches(tables, approachLength);
   const { coords, bound, twistMove, flipMove, sliceMove } = tables;
-  return function solveSandwich(cube, maxWave, budget) {
-    let answer = null,
-      bestLength = 24,
+  return function solveSandwich(cube, budget, targetLength, incumbent = null) {
+    let answer = incumbent,
+      bestLength = incumbent?.length ?? 24,
       spent = 0;
     const path = new Uint8Array(24);
     const levels = tails.map(() => []);
@@ -130,19 +130,19 @@ export function buildSearch(tables, finish) {
         if (bound(nt, nf, ns) > remaining) continue;
         path[depth] = m;
         visit(group, nt, nf, ns, depth + 1, remaining, Math.floor(m / 3), wave);
-        if (spent >= budget || bestLength <= wave) return;
+        if (spent >= budget || bestLength <= targetLength || bestLength <= wave) return;
       }
     }
-    for (let wave = 0; wave <= maxWave && wave < bestLength; wave++) {
+    for (let wave = 0; wave <= 16 && wave < bestLength; wave++) {
       for (const n of [2, 1, 3, 0]) {
         if (n >= levels.length || n > wave) continue;
         const left = wave - n;
         for (const group of levels[n]) {
           if (group.lower <= left) visit(group, group.t, group.f, group.s, 0, left, 6, wave);
-          if (spent >= budget) return answer;
+          if (spent >= budget || bestLength <= targetLength) return { answer, spent };
         }
       }
     }
-    return answer;
+    return { answer, spent };
   };
 }
