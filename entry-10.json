@@ -1,0 +1,16 @@
+{
+  "competition": "rubiks-cube-solver-01-run-20261129",
+  "account": "enigmaticsloth",
+  "phase": "dev",
+  "title": "Grandma Told Me to Turn It Off and On Again",
+  "solver_commit": "eee8696fbc99a846598928357ebc2381478867b0",
+  "entry_number": 10,
+  "receipt_url": "https://make.fun/s/01a228eb-4b19-7345-a47f-0b7b7c842438",
+  "official_stage": "scored",
+  "practice_score": 843270,
+  "rank_at_observation": 2,
+  "placed_entries_at_observation": 5604,
+  "projected_reward_usdc": 20,
+  "counted_bytes_by_kit": 2412,
+  "leaderboard": "https://make.fun/bounty/rubiks-cube-solver-01-run-20261129/leaderboard"
+}
