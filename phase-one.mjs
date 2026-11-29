@@ -1,8 +1,6 @@
 import { identity, multiply, faces, turns } from "./stickers.mjs";
 
 export function phaseOne() {
-  // Discover ranks and transition tables for corner twists, edge flips, and
-  // the four middle-slice edge positions from single face turns.
   const indexers = [];
   const moves = [
     (c) => c.slice(0, 7).reduce((a, v) => a * 3 + (v % 3), 0),
@@ -41,8 +39,6 @@ export function phaseOne() {
   const tw = new Uint16Array(2187 * 16),
     stays = [],
     adjacent = [];
-  // An edge orbit has one representative. Track every symmetry that fixes
-  // it so equivalent twists receive the same distance in the BFS below.
   function build(size, step, fold) {
     const normalize = new Int32Array(size).fill(-1);
     const rows = [Array(16).fill(0)];
@@ -78,7 +74,6 @@ export function phaseOne() {
   );
   const distance = new Uint8Array(stays.length * 2187).fill(10);
   distance[0] = 0;
-  // Queue only depths zero through eight. Depth nine is recorded directly.
   const queue = new Uint32Array(1 << 24);
   let head = 0,
     tail = 1;
@@ -97,15 +92,35 @@ export function phaseOne() {
         const dest = base + tw[twist * 16 + g];
         if (distance[dest] > d) {
           distance[dest] = d;
-          if (d < 9) queue[tail++] = dest;
+          if (d < 8) queue[tail++] = dest;
         }
       }
     }
   }
-  function bound(t, f, s) {
+  // A new orbit has exact depth nine if a neighbor is in the depth-eight table.
+  function index(t, f, s) {
     const e = normalize[s * 2048 + f];
-    return distance[(e >> 4) * 2187 + tw[t * 16 + (e & 15)]];
+    return (e >> 4) * 2187 + tw[t * 16 + (e & 15)];
   }
-
+  function bound(t, f, s, limit = 10) {
+    const i = index(t, f, s),
+      d = distance[i];
+    if (d !== 10) return Math.min(d, 10);
+    if (limit !== 10) return 9;
+    for (let m = 0; m < 18; m++) {
+      if (
+        distance[
+          index(
+            moves[0][t * 18 + m],
+            moves[1][f * 18 + m],
+            moves[2][s * 18 + m],
+          )
+        ] <= 8
+      )
+        return (distance[i] = 9);
+    }
+    distance[i] = 11;
+    return 10;
+  }
   return { moves, coords, bound };
 }

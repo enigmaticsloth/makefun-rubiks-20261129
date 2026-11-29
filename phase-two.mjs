@@ -1,22 +1,22 @@
 import { turns, position, identity, middle, legal } from "./stickers.mjs";
 export { position };
 export function phaseTwo() {
-  const move = turns.map(position),
-    advance = (p, m) => move[m].map((i) => p[i]);
+  // Generate fixed, local permutation kernels once from the six face turns.
+  const move = turns.map((t) =>
+      Function("p", "return [" + position(t).map((i) => "p[" + i + "]") + "]"),
+    ),
+    advance = (p, m) => move[m](p);
   const solutions = new Map();
-  // Seven corners, seven outer edges and three inner edges uniquely
-  // determine a subgroup permutation. The 48-bit key is exact in JS.
-  function signature(p) {
-    let result = 0;
-    for (let i = 0; i < 19; i++)
-      if ((i & 7) !== 7) {
-        const n = i < 16 ? 8 : 4;
-        result = result * n + (p[i] % n);
-      }
-    return result;
-  }
+  // Seven corners, seven outer edges and three slice edges determine a subgroup state.
+  // The resulting 48-bit integer is exact in a JavaScript Number.
+  let expr = "0";
+  for (let i = 0; i < 19; i++)
+    if ((i & 7) !== 7) {
+      const base = i < 16 ? 8 : 4;
+      expr = "(" + expr + "*" + base + "+(p[" + i + "]&" + (base - 1) + "))";
+    }
+  const signature = Function("p", "return " + expr);
   const choices = legal.map((moves) => middle.filter((m) => moves.includes(m)));
-  // Save one shortest inverse path per state within seven subgroup moves.
   function enumerate(p, depth, last, code) {
     if (!depth) {
       const k = signature(p);

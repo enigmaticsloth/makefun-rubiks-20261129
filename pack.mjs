@@ -16,14 +16,14 @@ const bundle = execFileSync(process.env.ESBUILD || "esbuild", [
   "--format=cjs",
   "--platform=node",
   "--target=node22",
-  "--minify-syntax",
+  "--minify",
 ]);
 const minified = execFileSync(
   process.env.TERSER || "terser",
   [
     "--module",
     "--compress",
-    "passes=3",
+    "passes=3,sequences=false",
     "--mangle",
     "--mangle-props",
     "regex=/^(moves|coords|bound|items|min|coord|answer|spent)$/",
@@ -36,34 +36,13 @@ const compressed = brotliCompressSync(notice + minified, {
   params: {
     [constants.BROTLI_PARAM_QUALITY]: 11,
     [constants.BROTLI_PARAM_MODE]: 0,
-    [constants.BROTLI_PARAM_LGWIN]: 14,
+    [constants.BROTLI_PARAM_LGWIN]: 22,
   },
 });
-const reserved = [0, 10, 13, 39, 92];
-const alphabet = Array.from({ length: 128 }, (_, i) => i).filter(
-  (i) => !reserved.includes(i),
-);
-// The leading hexadecimal digit preserves leading zero bytes. Base 123
-// omits characters that would terminate or escape a JS single-quoted string.
-let number = BigInt("0x1" + compressed.toString("hex"));
-const digits = [];
-while (number) {
-  digits.push(String.fromCharCode(alphabet[Number(number % 123n)]));
-  number /= 123n;
-}
-const literal = digits.reverse().join("");
-const decoder =
-  "let n=0n;for(let c of '" +
-  literal +
-  "'){let x=c.charCodeAt(0);n=123n*n+BigInt(x-1-(x>10)-(x>13)-(x>39)-(x>92))}";
-const bytes = "Buffer.from(n.toString(16).slice(1),'hex')";
-const check = Function(decoder + "return " + bytes)();
-if (!check.equals(compressed)) throw Error("Invalid JS literal encoding");
-const entry =
-  decoder +
-  "Function('require',require('node:zlib').brotliDecompressSync(" +
-  bytes +
-  "))(require)\n";
+// Both loader and archive live in the submitted Git tree and count toward its size.
+const loader =
+  "const code = require('zlib').brotliDecompressSync(require('fs').readFileSync(__dirname + '/solver.br'));\nFunction('require', code)(require);\n";
 mkdirSync(output, { recursive: true });
-writeFileSync(join(output, "main.ts"), entry);
+writeFileSync(join(output, "solver.br"), compressed);
+writeFileSync(join(output, "main.ts"), loader);
 copyFileSync(join(sourceDir, "LICENSE"), join(output, "LICENSE"));
