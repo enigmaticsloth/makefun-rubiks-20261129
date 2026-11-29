@@ -1,0 +1,73 @@
+{
+  "competition": "rubiks-cube-solver-01-run-20261129",
+  "phase": "dev",
+  "account": "enigmaticsloth",
+  "title": "Cached Orbit Search",
+  "solver_commit": "0ffe0ec2cdeb710bf54be157957648ef9069727d",
+  "source_commit": "1e6e7bc61f020b3b1d1c63b37166fe83644e0ac6",
+  "entry_number": 5,
+  "receipt_url": "https://make.fun/s/01a2288c-8c2d-7276-b6d5-0f8905f36649",
+  "local": {
+    "score": 843270,
+    "counted_bytes": 2781,
+    "seconds": 13.101,
+    "max_rss_bytes": 390529024,
+    "runtime": "macOS arm64, Node 22.22.1 process",
+    "reproduced": true,
+    "holdout_sets": [
+      {
+        "name": "size-holdout-1",
+        "seed": "4d72013d18f95012a1c57598b990c6e567345f3e4429c3ee0e4d0dcfb314ce76",
+        "score": 803074,
+        "solved": 10,
+        "seconds": [
+          17.218,
+          16.495
+        ],
+        "identicalOutputs": true
+      },
+      {
+        "name": "size-holdout-3",
+        "seed": "8ab547ecc45194a237b3acc71e4129e7be27eb72d1ea057b116efc9b3c192d6b",
+        "score": 827269,
+        "solved": 10,
+        "seconds": [
+          12.83,
+          12.782
+        ],
+        "identicalOutputs": true
+      },
+      {
+        "name": "reserve-unseen-nov30-a",
+        "seed": "4dcfb1ab93269c46f1f4c0968329a7a917077dd1f46096ac100c40fdd6acf805",
+        "score": 824726,
+        "solved": 10,
+        "seconds": [
+          11.52,
+          11.73
+        ],
+        "identicalOutputs": true
+      },
+      {
+        "name": "reserve-unseen-nov30-b",
+        "seed": "be2a880640c7b1403a1bc81d919bdf9fffe2928e78a508abb29edb2c9bbe839a",
+        "score": 798413,
+        "solved": 10,
+        "seconds": [
+          13.748,
+          13.589
+        ],
+        "identicalOutputs": true
+      }
+    ]
+  },
+  "official": {
+    "stage": "scored",
+    "checks_passed": 16,
+    "practice_score": 843270,
+    "rank_at_observation": 2,
+    "placed_entries_at_observation": 5428,
+    "projected_reward_usdc": 20,
+    "leaderboard_url": "https://make.fun/bounty/rubiks-cube-solver-01-run-20261129/leaderboard"
+  }
+}
