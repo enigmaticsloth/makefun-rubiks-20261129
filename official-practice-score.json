@@ -1,0 +1,20 @@
+{
+  "competition": "rubiks-cube-solver-01-run-20261129",
+  "phase": "dev",
+  "account": "enigmaticsloth",
+  "title": "Budgeted Coset Search",
+  "solver_commit": "a812dbbfdcea1260451022ca174034485e7fc8d2",
+  "submission_id": "01a2283d-6b0d-74cb-9f2e-f78e4d08f926",
+  "receipt_url": "https://make.fun/s/01a2283d-6b0d-74cb-9f2e-f78e4d08f926",
+  "round": 2,
+  "stage": "scored",
+  "grader_run_status": "finished",
+  "official_score": 843270,
+  "leaderboard_snapshot": {
+    "observed_date_taipei": "2026-11-30",
+    "url": "https://make.fun/bounty/rubiks-cube-solver-01-run-20261129/leaderboard",
+    "rank": 33,
+    "leader_score": 843270,
+    "projected_reward_usdc": 1
+  }
+}
