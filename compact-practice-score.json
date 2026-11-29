@@ -1,0 +1,53 @@
+{
+  "kind": "local_practice_benchmark",
+  "competition": "rubiks-cube-solver-01-run-20261129",
+  "solver_commit": "245254e560c8c950e1a8ff0feef2ca555b7032ef",
+  "readable_source_commit": "92cb67303a09fcbeb8b6b983f80e94407c02c9b3",
+  "practice_drand_round": 34353514,
+  "local_official_kit_score": 843270,
+  "answered": 10,
+  "counted_bytes": 3418,
+  "driver": "process",
+  "kit_regrade_identical": true,
+  "practice_resource_measurement": {
+    "node": "22.22.1",
+    "platform": "darwin-arm64",
+    "elapsed_seconds": 23.728,
+    "max_rss_bytes": 381140992
+  },
+  "generated_sets": [
+    {
+      "name": "size-holdout-1",
+      "seed": "4d72013d18f95012a1c57598b990c6e567345f3e4429c3ee0e4d0dcfb314ce76",
+      "score": 794552,
+      "solved": 10,
+      "seconds": [
+        26.071,
+        26.193
+      ],
+      "identical_outputs": true
+    },
+    {
+      "name": "size-holdout-2",
+      "seed": "4af5beb87ece7771122515fdf72b1aba6f8385ecdfb31e9c31e3501fe87919d1",
+      "score": 832339,
+      "solved": 10,
+      "seconds": [
+        24.534,
+        23.876
+      ],
+      "identical_outputs": true
+    },
+    {
+      "name": "size-holdout-3",
+      "seed": "8ab547ecc45194a237b3acc71e4129e7be27eb72d1ea057b116efc9b3c192d6b",
+      "score": 833997,
+      "solved": 10,
+      "seconds": [
+        21.756,
+        20.456
+      ],
+      "identical_outputs": true
+    }
+  ]
+}
