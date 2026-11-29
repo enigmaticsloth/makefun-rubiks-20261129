@@ -1,0 +1,16 @@
+{
+  "competition": "rubiks-cube-solver-01-run-20261129",
+  "account": "enigmaticsloth",
+  "phase": "dev",
+  "title": "N64P-Z8J",
+  "solver_commit": "9cd6bfd2758c44da5ea9719adaa231252d62806f",
+  "entry_number": 8,
+  "receipt_url": "https://make.fun/s/01a228b8-e012-77d7-afc3-30f1fa5cb455",
+  "official_stage": "scored",
+  "practice_score": 843270,
+  "rank_at_observation": 2,
+  "placed_entries_at_observation": 5516,
+  "projected_reward_usdc": 20,
+  "counted_bytes_by_kit": 2536,
+  "leaderboard": "https://make.fun/bounty/rubiks-cube-solver-01-run-20261129/leaderboard"
+}
