@@ -57,11 +57,20 @@ function buildApproaches(tables, length) {
 // Q M P solves the original cube. All prefixes with the same orientation
 // and slice placement share the same reductions Q.
 export function buildSearch(tables, finish) {
-  const tails = makeTails(3);
+  const tails = makeTails(4);
+  // Equivalent premoves remain in the same left coset after multiplying
+  // by any input cube. Group them once and expand their members lazily.
+  const longTails = new Map();
+  for (const tail of tails[4]) {
+    const [t, f, s] = tables.coords(tail.cube);
+    const key = (t * 2048 + f) * 495 + s;
+    if (!longTails.has(key)) longTails.set(key, []);
+    longTails.get(key).push(tail);
+  }
   const approachLength = 5,
     approaches = buildApproaches(tables, approachLength);
   const { coords, bound, twistMove, flipMove, sliceMove } = tables;
-  return function solveSandwich(cube, budget, targetLength, incumbent = null) {
+  return function solveSandwich(cube, budget, targetLength, incumbent = null, extended = false) {
     let answer = incumbent,
       bestLength = incumbent?.length ?? 24,
       spent = 0;
@@ -70,7 +79,14 @@ export function buildSearch(tables, finish) {
     for (const inverted of [false, true]) {
       let view = inverted ? inverse(cube) : cube;
       for (let rotation = 0; rotation < 3; rotation++) {
-        for (let n = 0; n < tails.length; n++) {
+        if (extended) {
+          for (const variants of longTails.values()) {
+            const root = variants[0].cube.clone().cornerMultiply(view).edgeMultiply(view);
+            const [t, f, s] = coords(root);
+            levels[4].push({ t, f, s, lower: bound(t, f, s), rotation, inverted, view, variants });
+          }
+        }
+        for (let n = 0; !extended && n < 4; n++) {
           const groups = new Map();
           for (const tail of tails[n]) {
             const root = tail.cube.clone().cornerMultiply(view).edgeMultiply(view);
@@ -89,6 +105,10 @@ export function buildSearch(tables, finish) {
       }
     }
     function complete(group, depth, wave) {
+      group.entries ??= group.variants.map((tail) => ({
+        initial: finishCoords(tail.cube.clone().cornerMultiply(group.view).edgeMultiply(group.view)),
+        tail: tail.moves,
+      }));
       for (const { initial, tail } of group.entries) {
         const middle = finish(initial, path, depth, bestLength - wave - 1);
         if (middle) {
@@ -134,7 +154,7 @@ export function buildSearch(tables, finish) {
       }
     }
     for (let wave = 0; wave <= 16 && wave < bestLength; wave++) {
-      for (const n of [2, 1, 3, 0]) {
+      for (const n of extended ? [4] : [2, 1, 3, 0]) {
         if (n >= levels.length || n > wave) continue;
         const left = wave - n;
         for (const group of levels[n]) {

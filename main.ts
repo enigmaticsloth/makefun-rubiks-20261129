@@ -40,6 +40,11 @@ for (const [index, item] of harder.entries()) {
   item.answer = result.answer;
   work -= result.spent;
 }
+// Try a different four-turn reduction only on the remaining longer answers.
+for (const item of cases) {
+  if (item.answer.length < 17) continue;
+  item.answer = search(item.cube, 40_000, item.answer.length - 1, item.answer, true).answer;
+}
 for (const { id, cube, answer } of cases) {
   if (!cube.clone().apply(answer).isSolved()) throw new Error(`Invalid solution for ${id}`);
   mkdirSync(join(output, id), { recursive: true });
