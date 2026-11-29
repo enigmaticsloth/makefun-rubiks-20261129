@@ -1,0 +1,32 @@
+{
+  "competition": "rubiks-cube-solver-01-run-20261129",
+  "phase": "dev",
+  "account": "enigmaticsloth",
+  "title": "Compact Orbit Search",
+  "solver_commit": "245254e560c8c950e1a8ff0feef2ca555b7032ef",
+  "submission_id": "01a22863-32fd-7180-b2a3-f0990df37623",
+  "receipt_url": "https://make.fun/s/01a22863-32fd-7180-b2a3-f0990df37623",
+  "stage": "scored",
+  "official_score": 843270,
+  "size_bytes": 3418,
+  "leaderboard_snapshot": {
+    "date_taipei": "2026-11-30",
+    "rank": 3,
+    "projected_reward_usdc": 14,
+    "leaders": [
+      {
+        "rank": 1,
+        "entrant": "anything051",
+        "score": 843270,
+        "size_bytes": 2985
+      },
+      {
+        "rank": 2,
+        "entrant": "gentle-coyote-58-8226",
+        "score": 843270,
+        "size_bytes": 3090
+      }
+    ],
+    "url": "https://make.fun/bounty/rubiks-cube-solver-01-run-20261129/leaderboard"
+  }
+}
