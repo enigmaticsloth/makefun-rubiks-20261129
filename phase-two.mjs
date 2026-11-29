@@ -1,26 +1,22 @@
-import {
-  turns,
-  corners,
-  edges,
-  identity,
-  middle,
-  legal,
-  multiply,
-} from "./stickers.mjs";
-export const position = (cube) =>
-  corners(cube).concat(edges(cube).map((p) => 8 + p));
+import { turns, position, identity, middle, legal } from "./stickers.mjs";
+export { position };
 export function phaseTwo() {
   const move = turns.map(position),
-    advance = (p, m) => multiply(p, move[m]);
+    advance = (p, m) => move[m].map((i) => p[i]);
   const solutions = new Map();
+  // Seven corners, seven outer edges and three inner edges uniquely
+  // determine a subgroup permutation. The 48-bit key is exact in JS.
   function signature(p) {
     let result = 0;
-    for (let i = 0; i < 7; i++) result = result * 8 + (p[i] & 7);
-    for (let i = 8; i < 15; i++) result = result * 8 + (p[i] & 7);
-    for (let i = 16; i < 19; i++) result = result * 4 + (p[i] & 3);
+    for (let i = 0; i < 19; i++)
+      if ((i & 7) !== 7) {
+        const n = i < 16 ? 8 : 4;
+        result = result * n + (p[i] % n);
+      }
     return result;
   }
   const choices = legal.map((moves) => middle.filter((m) => moves.includes(m)));
+  // Save one shortest inverse path per state within seven subgroup moves.
   function enumerate(p, depth, last, code) {
     if (!depth) {
       const k = signature(p);
@@ -53,9 +49,8 @@ export function phaseTwo() {
     }
     return best;
   }
-  function finish(p, path, n, limit) {
-    for (let i = 0; i < n; i++) p = advance(p, path[i]);
-    return search(p, limit, 6);
+  function finish(p, path, limit) {
+    return search(path.reduce(advance, p), limit, 6);
   }
   return finish;
 }
