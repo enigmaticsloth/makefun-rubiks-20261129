@@ -1,7 +1,7 @@
-// ../../../../../../private/tmp/rubiks-portfolio-final/source/main.ts
+// bench/agent-final-strength/source/main.ts
 var import_node_fs3 = require("node:fs");
 
-// ../../../../../../private/tmp/rubiks-portfolio-final/source/stickers.mjs
+// bench/agent-final-strength/source/stickers.mjs
 var faces = "URFDLB";
 var range = (n) => Array.from({ length: n }, (_, i) => i);
 var size = (i) => i < 8 ? 3 : 2;
@@ -47,7 +47,7 @@ function restore(path, r, inv) {
 }
 var position = (c) => c.map((v, i) => Math.floor(v / size(i)));
 
-// ../../../../../../private/tmp/rubiks-portfolio-final/source/phase-one.mjs
+// bench/agent-final-strength/source/phase-one.mjs
 var import_node_fs = require("node:fs");
 var import_node_path = require("node:path");
 function phaseOne() {
@@ -153,12 +153,12 @@ function phaseOne() {
   } };
 }
 
-// ../../../../../../private/tmp/rubiks-portfolio-final/source/phase-two.mjs
+// bench/agent-final-strength/source/phase-two.mjs
 var import_node_fs2 = require("node:fs");
 var import_node_path2 = require("node:path");
 var import_node_zlib = require("node:zlib");
 
-// ../../../../../../private/tmp/rubiks-portfolio-final/source/permutations.mjs
+// bench/agent-final-strength/source/permutations.mjs
 function makeRanking(n) {
   const bits = n === 8 ? 3 : 2, mask = n - 1;
   const code = Function("p", "i", "return " + Array.from({ length: n - 1 }, (_, j) => "((p[i+" + j + "]&" + mask + ")<<" + j * bits + ")").join("|"));
@@ -203,7 +203,7 @@ function permutationCoordinates() {
   };
 }
 
-// ../../../../../../private/tmp/rubiks-portfolio-final/source/phase-two.mjs
+// bench/agent-final-strength/source/phase-two.mjs
 function phaseTwo(tables2) {
   const { corner, edge, slice, rankBig, rankSmall } = permutationCoordinates();
   const packed = (0, import_node_zlib.brotliDecompressSync)((0, import_node_fs2.readFileSync)((0, import_node_path2.join)(__dirname, "p")));
@@ -216,19 +216,24 @@ function phaseTwo(tables2) {
   return tables2.setupTwo([corner, edge, slice, rankBig, rankSmall, dist, Uint8Array.from(turns.flatMap(position)), full, combo]);
 }
 
-// ../../../../../../private/tmp/rubiks-portfolio-final/source/search.mjs
+// bench/agent-final-strength/source/search.mjs
 function buildSearch({ coords, bound, walk, control }, finish2) {
-  const patterns = [];
+  const patterns = [], quarterEnds = [];
   function collect(p, tail, last) {
+    if (tail.length === 4 && tail[3] % 3 !== 1) {
+      quarterEnds.push([p, tail]);
+      return;
+    }
     patterns.push([p, tail]);
     if (tail.length < 4) for (const m of legal[last]) {
       if (!tail.length && middle.includes(m)) continue;
-      if (tail.length === 3 && m % 3 !== 1) continue;
+      if (tail.length === 3 && m % 3 !== 1 && middle.includes(m)) continue;
       collect(multiply(p, turns[m]), [...tail, m], m / 3 | 0);
     }
   }
   collect(identity, [], 6);
-  return function solve(cube, budget, incumbent) {
+  return function solve(cube, budget, incumbent, bridging = false) {
+    const seeds = bridging ? quarterEnds : patterns;
     const improving = Boolean(incumbent);
     let answer = incumbent;
     const levels = Array.from({ length: 5 }, () => /* @__PURE__ */ new Map());
@@ -237,7 +242,7 @@ function buildSearch({ coords, bound, walk, control }, finish2) {
       let view = inv ? inverse(cube) : cube;
       for (let rot = 0; rot < 3; rot++) {
         const root = Array(20);
-        for (const [p, tail] of patterns) {
+        for (const [p, tail] of seeds) {
           for (let i = 0; i < 8; i++) {
             const v = p[view[i] / 3 | 0];
             root[i] = v - v % 3 + (v + view[i]) % 3;
@@ -278,8 +283,8 @@ function buildSearch({ coords, bound, walk, control }, finish2) {
       spent = control[0];
     }
     for (let wave = 0; wave <= 16 && wave < best; wave++)
-      for (const n of improving ? [4, 3, 0, 1, 2] : [2, 1, 3, 0, 4])
-        if (n < 4 || wave <= 12) for (const group of levels[n].values()) {
+      for (const n of bridging ? [4] : improving ? [4, 3, 0, 1, 2] : [2, 1, 3, 0, 4])
+        if (n < 4 || wave <= (bridging ? 13 : 12)) for (const group of levels[n].values()) {
           if (group[1] <= wave - n) visit(group, wave - n, wave);
           if (answer && spent >= maximum()) return { answer, spent };
         }
@@ -287,7 +292,7 @@ function buildSearch({ coords, bound, walk, control }, finish2) {
   };
 }
 
-// ../../../../../../private/tmp/rubiks-portfolio-final/source/main.ts
+// bench/agent-final-strength/source/main.ts
 var tables = phaseOne();
 var finish = phaseTwo(tables);
 var search = buildSearch(tables, finish);
@@ -312,6 +317,19 @@ for (const row of rows) {
     const alternative = shorten(search(row.cube, extra, row.answer).answer);
     if (alternative.length < row.answer.length) row.answer = alternative;
   }
+  store(row);
+}
+var targeted = rows.filter((row) => row.answer.length >= 17).sort((a, b) => b.answer.length - a.answer.length);
+var weights = targeted.reduce((sum, row) => sum + weight(row), 0);
+for (const row of targeted) {
+  const extra = Math.min(12e5, Math.floor(36e5 * weight(row) / weights));
+  const alt = shorten(search(row.cube, extra, row.answer, true).answer);
+  if (alt.length < row.answer.length) {
+    row.answer = alt;
+    store(row);
+  }
+}
+function store(row) {
   const dir = output + "/" + row.id;
   (0, import_node_fs3.mkdirSync)(dir, { recursive: true });
   (0, import_node_fs3.writeFileSync)(dir + "/solution.txt", row.answer.map(moveName).join(" ") + "\n");
