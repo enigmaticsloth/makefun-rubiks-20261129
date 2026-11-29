@@ -1,0 +1,21 @@
+{
+  "kind": "local_practice_benchmark",
+  "competition": "rubiks-cube-solver-01-run-20261129",
+  "solver_commit": "a812dbbfdcea1260451022ca174034485e7fc8d2",
+  "official_kit_manifest_sha256": "7a2c55c4408673fd8ce360b983347a719e2257d2453bd591e93a22e4dee2c54d",
+  "practice_drand_round": 34353514,
+  "score": 843270,
+  "answered": 10,
+  "house_practice_score": 564967,
+  "mean_solution_moves": 16.4,
+  "code_size_bytes": 11865,
+  "platform": "darwin-arm64",
+  "node": "v22.22.1",
+  "batch_wall_seconds": [
+    8.203,
+    8.46
+  ],
+  "identical_outputs": true,
+  "kit_l1_regrade": "byte-for-byte match",
+  "peak_rss_bytes_separate_run": 326074368
+}
