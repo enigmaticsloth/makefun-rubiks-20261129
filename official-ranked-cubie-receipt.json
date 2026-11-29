@@ -1,0 +1,14 @@
+{
+  "competition": "rubiks-cube-solver-01-run-20261129",
+  "account": "enigmaticsloth",
+  "phase": "dev",
+  "title": "Ranked Cubie Search",
+  "solver_commit": "cf66c6f6c88dd623b3f1f1e093d51d24ad0f7cf5",
+  "receipt_url": "https://make.fun/s/01a22878-6cc9-715a-89fc-9dff4fe5abad",
+  "entry_number": 4,
+  "stage": "rejected",
+  "grader_run_status": "timeout",
+  "official_score": null,
+  "local_score": 843270,
+  "local_counted_bytes": 2918
+}
