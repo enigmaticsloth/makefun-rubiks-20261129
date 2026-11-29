@@ -1,0 +1,16 @@
+{
+  "competition": "rubiks-cube-solver-01-run-20261129",
+  "account": "enigmaticsloth",
+  "phase": "dev",
+  "title": "Grandma Said This Side Up",
+  "solver_commit": "c665425df911d0d3b5299d3a10e3b7952167c0f3",
+  "entry_number": 9,
+  "receipt_url": "https://make.fun/s/01a228d4-f7c7-75b9-b3f7-b52180a1c0c7",
+  "official_stage": "scored",
+  "practice_score": 843270,
+  "rank_at_observation": 2,
+  "placed_entries_at_observation": 5571,
+  "projected_reward_usdc": 20,
+  "counted_bytes_by_kit": 2470,
+  "leaderboard": "https://make.fun/bounty/rubiks-cube-solver-01-run-20261129/leaderboard"
+}
