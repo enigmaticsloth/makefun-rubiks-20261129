@@ -1,7 +1,4 @@
-// ../../../../../../private/tmp/rubiks-portfolio-final/source/main.ts
-var import_node_fs3 = require("node:fs");
-
-// ../../../../../../private/tmp/rubiks-portfolio-final/source/stickers.mjs
+// bench/agent-complementary-final/source/stickers.mjs
 var faces = "URFDLB";
 var range = (n) => Array.from({ length: n }, (_, i) => i);
 var size = (i) => i < 8 ? 3 : 2;
@@ -47,7 +44,87 @@ function restore(path, r, inv) {
 }
 var position = (c) => c.map((v, i) => Math.floor(v / size(i)));
 
-// ../../../../../../private/tmp/rubiks-portfolio-final/source/phase-one.mjs
+// bench/agent-complementary-final/source/complement.mjs
+function catalog(cube, coords, bound) {
+  const groups2 = /* @__PURE__ */ new Map();
+  const capacity = 18e4;
+  const positions = new Uint8Array(capacity * 20);
+  const metadata = new Uint32Array(capacity);
+  const next = new Uint32Array(capacity);
+  let size2 = 0;
+  for (const inverted of [false, true]) {
+    let view = inverted ? inverse(cube) : cube;
+    for (let rotation = 0; rotation < 3; rotation++) {
+      let seed = function(prefix, code, depth, previous) {
+        if (depth < 4) {
+          for (const move of legal[previous]) {
+            if (!depth && middle.includes(move)) continue;
+            seed(multiply(prefix, turns[move]), 18 * code + move, depth + 1, Math.floor(move / 3));
+          }
+          return;
+        }
+        const root = multiply(prefix, view);
+        const coordinates = coords(root);
+        const [t, f, s] = coordinates;
+        const distance = bound(t, f, s, 9);
+        if (distance > 8) return;
+        const oldPrefix = code % 3 === 1;
+        const key = 2 * ((t * 2048 + f) * 495 + s) + Number(oldPrefix);
+        let group = groups2.get(key);
+        if (!group) {
+          group = { coordinates, min: distance, start: 0, end: 0, oldPrefix };
+          groups2.set(key, group);
+        }
+        const index = ++size2;
+        if (index >= capacity) throw Error("Four-premove catalog exceeded its bound");
+        positions.set(position(root), 20 * index);
+        metadata[index] = code * 6 + 2 * rotation + Number(inverted);
+        if (group.end) next[group.end] = index;
+        else group.start = index;
+        group.end = index;
+      };
+      seed(identity, 0, 0, 6);
+      view = rotate(view);
+    }
+  }
+  return { groups: [...groups2.values()], positions, metadata, next };
+}
+function refine(cube, original, budget, tables2, finish2, shorten2) {
+  const { walk, control } = tables2;
+  const { groups: groups2, positions, metadata, next } = catalog(cube, tables2.coords, tables2.bound);
+  let answer = original;
+  control[0] = 0;
+  control[1] = budget;
+  for (let depth = 0; depth <= 10 && depth + 4 < answer.length; depth++) {
+    for (const group of groups2) {
+      if (group.min > depth || group.oldPrefix && depth <= 8) continue;
+      walk(...group.coordinates, depth, (path, work) => {
+        const limit = Math.min(10, answer.length - depth - 3);
+        for (let i = group.start; i; i = next[i]) {
+          const mid = finish2(positions.subarray(i * 20, i * 20 + 20), path, limit);
+          if (!mid) continue;
+          const encoded = metadata[i];
+          const tail = Array(4);
+          let code = Math.floor(encoded / 6);
+          for (let j = 3; j >= 0; j--) {
+            tail[j] = code % 18;
+            code = Math.floor(code / 18);
+          }
+          const candidate = shorten2(restore([...path, ...mid, ...tail], encoded % 6 >> 1, encoded % 2));
+          if (candidate.length < answer.length) answer = candidate;
+        }
+        return work >= budget || answer.length < original.length;
+      });
+      if (control[0] >= budget || answer.length < original.length) return answer;
+    }
+  }
+  return answer;
+}
+
+// bench/agent-complementary-final/source/main.ts
+var import_node_fs3 = require("node:fs");
+
+// bench/agent-complementary-final/source/phase-one.mjs
 var import_node_fs = require("node:fs");
 var import_node_path = require("node:path");
 function phaseOne() {
@@ -153,12 +230,12 @@ function phaseOne() {
   } };
 }
 
-// ../../../../../../private/tmp/rubiks-portfolio-final/source/phase-two.mjs
+// bench/agent-complementary-final/source/phase-two.mjs
 var import_node_fs2 = require("node:fs");
 var import_node_path2 = require("node:path");
 var import_node_zlib = require("node:zlib");
 
-// ../../../../../../private/tmp/rubiks-portfolio-final/source/permutations.mjs
+// bench/agent-complementary-final/source/permutations.mjs
 function makeRanking(n) {
   const bits = n === 8 ? 3 : 2, mask = n - 1;
   const code = Function("p", "i", "return " + Array.from({ length: n - 1 }, (_, j) => "((p[i+" + j + "]&" + mask + ")<<" + j * bits + ")").join("|"));
@@ -203,7 +280,7 @@ function permutationCoordinates() {
   };
 }
 
-// ../../../../../../private/tmp/rubiks-portfolio-final/source/phase-two.mjs
+// bench/agent-complementary-final/source/phase-two.mjs
 function phaseTwo(tables2) {
   const { corner, edge, slice, rankBig, rankSmall } = permutationCoordinates();
   const packed = (0, import_node_zlib.brotliDecompressSync)((0, import_node_fs2.readFileSync)((0, import_node_path2.join)(__dirname, "p")));
@@ -216,7 +293,7 @@ function phaseTwo(tables2) {
   return tables2.setupTwo([corner, edge, slice, rankBig, rankSmall, dist, Uint8Array.from(turns.flatMap(position)), full, combo]);
 }
 
-// ../../../../../../private/tmp/rubiks-portfolio-final/source/search.mjs
+// bench/agent-complementary-final/source/search.mjs
 function buildSearch({ coords, bound, walk, control }, finish2) {
   const patterns = [];
   function collect(p, tail, last) {
@@ -287,7 +364,7 @@ function buildSearch({ coords, bound, walk, control }, finish2) {
   };
 }
 
-// ../../../../../../private/tmp/rubiks-portfolio-final/source/main.ts
+// bench/agent-complementary-final/source/main.ts
 var tables = phaseOne();
 var finish = phaseTwo(tables);
 var search = buildSearch(tables, finish);
@@ -312,6 +389,9 @@ for (const row of rows) {
     const alternative = shorten(search(row.cube, extra, row.answer).answer);
     if (alternative.length < row.answer.length) row.answer = alternative;
   }
+  publish(row);
+}
+function publish(row) {
   const dir = output + "/" + row.id;
   (0, import_node_fs3.mkdirSync)(dir, { recursive: true });
   (0, import_node_fs3.writeFileSync)(dir + "/solution.txt", row.answer.map(moveName).join(" ") + "\n");
@@ -329,4 +409,18 @@ function shorten(path) {
     if (power) result.push(face * 3 + power - 1);
   }
   return result;
+}
+var candidates = rows.filter((row) => row.answer.length >= 17).sort((a, b) => b.answer.length - a.answer.length || a.cube.join(",").localeCompare(b.cube.join(","))).slice(0, 4);
+var extraWeight = (row) => (row.answer.length - 15) ** 2;
+var weightSum = candidates.reduce((sum, row) => sum + extraWeight(row), 0);
+for (const row of candidates) {
+  const budget = Math.min(
+    row.answer.length === 17 ? 75e4 : 22e5,
+    Math.floor(5e6 * extraWeight(row) / weightSum)
+  );
+  const improved = refine(row.cube, row.answer, budget, tables, finish, shorten);
+  if (improved.length < row.answer.length) {
+    row.answer = improved;
+    publish(row);
+  }
 }
