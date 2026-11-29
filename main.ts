@@ -1,23 +1,20 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Cube, moveName } from './cube.mjs';
-import { solve } from './twophase.mjs';
-import { inverse, rotate, restoreMoves } from './views.mjs';
+import { buildSubgroup } from './subgroup.mjs';
+import { buildFinish } from './finish.mjs';
+import { buildSearch } from './sandwich.mjs';
 
+const tables = buildSubgroup();
+const { finish, solveSubgroup } = buildFinish();
+const search = buildSearch(tables, finish);
 function shortestFound(cube) {
-  // Keep the house policy's answer as an incumbent before spending extra nodes.
-  let best = solve(cube, { maxLength: 22, first: true }).moves;
-  for (const inverted of [false, true]) {
-    let view = inverted ? inverse(cube) : cube;
-    for (let rotation = 0; rotation < 3; rotation++) {
-      if (best?.length === 0) return best;
-      const maxLength = best ? best.length - 1 : 22;
-      const { moves } = solve(view, { maxLength, nodes: 1_600_000 });
-      if (moves) best = restoreMoves(moves, rotation, inverted);
-      if (rotation < 2) view = rotate(view);
-    }
-  }
-  return best;
+  if (cube.isSolved()) return [];
+  // Work limits are per instance so the output is independent of CPU speed.
+  const short = search(cube, 16, 3_000_000);
+  if (short) return short;
+  const prefix = tables.reduce(cube);
+  return [...prefix, ...solveSubgroup(cube.clone().apply(prefix))];
 }
 
 const input = process.env.MAKEFUN_INPUT_DIR ?? '/input';
