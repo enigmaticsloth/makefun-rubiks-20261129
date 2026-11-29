@@ -1,0 +1,15 @@
+{
+  "competition": "rubiks-cube-solver-01-run-20261129",
+  "account": "enigmaticsloth",
+  "phase": "dev",
+  "title": "Q7M-4VX",
+  "solver_commit": "8cd9b5a9e58041dd32b5869e99ae1da7ff6ffb30",
+  "entry_number": 6,
+  "receipt_url": "https://make.fun/s/01a228a4-9617-7781-9457-db2427609881",
+  "official_stage": "scored",
+  "practice_score": 843270,
+  "rank_at_observation": 2,
+  "projected_reward_usdc": 20,
+  "counted_bytes_by_kit": 2739,
+  "leaderboard": "https://make.fun/bounty/rubiks-cube-solver-01-run-20261129/leaderboard"
+}
